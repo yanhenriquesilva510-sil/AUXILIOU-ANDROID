@@ -1,0 +1,344 @@
+<!DOCTYPE html>
+<html lang="pt-br">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>ANDROID AUXÍLIO</title>
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;600&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --bg-color: #0d0108;
+            --card-bg: #1a0210;
+            --accent-pink: #ff007a;
+            --text-gray: #b0b0b0;
+            --neon-glow: 0 0 15px rgba(255, 0, 122, 0.6);
+        }
+
+        /* Reset e Base */
+        * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+
+        body {
+            background-color: var(--bg-color);
+            color: white;
+            font-family: 'Poppins', sans-serif;
+            margin: 0;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            height: 100vh;
+            width: 100vw;
+            overflow: hidden; /* Impede scroll na página inteira */
+        }
+
+        /* Tela de Login */
+        #login-screen {
+            position: fixed;
+            inset: 0;
+            background: var(--bg-color);
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            z-index: 999;
+        }
+
+        .login-box {
+            background: var(--card-bg);
+            padding: 30px;
+            border-radius: 15px;
+            border: 1px solid var(--accent-pink);
+            box-shadow: var(--neon-glow);
+            text-align: center;
+            width: 90%;
+            max-width: 300px;
+        }
+
+        .login-box input {
+            background: #2a051b;
+            border: 1px solid var(--accent-pink);
+            color: white;
+            padding: 12px;
+            border-radius: 8px;
+            margin: 20px 0;
+            width: 100%;
+            text-align: center;
+            outline: none;
+        }
+
+        /* Painel Principal */
+        #panel {
+            display: none; 
+            width: 95%;
+            max-width: 380px;
+            height: 90vh;
+            background: var(--card-bg);
+            border-radius: 20px;
+            border: 1px solid var(--accent-pink);
+            box-shadow: var(--neon-glow);
+            overflow: hidden;
+            display: flex;
+        }
+
+        /* Barra Lateral Fixa */
+        .sidebar {
+            width: 65px;
+            background: rgba(0, 0, 0, 0.4);
+            border-right: 1px solid rgba(255, 0, 122, 0.2);
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            padding-top: 30px;
+            gap: 25px;
+            flex-shrink: 0; /* Não deixa a barra diminuir */
+        }
+
+        .side-icon {
+            font-size: 24px;
+            cursor: pointer;
+            transition: 0.3s;
+            opacity: 0.5;
+            filter: grayscale(1);
+        }
+
+        .side-icon.active {
+            opacity: 1;
+            filter: grayscale(0) drop-shadow(var(--neon-glow));
+        }
+
+        /* Área de Conteúdo com Scroll */
+        .main-content {
+            flex: 1;
+            display: flex;
+            flex-direction: column;
+            padding: 20px;
+            overflow-y: auto; /* PERMITE DESCER A PÁGINA */
+            scrollbar-width: none; /* Esconde barra no Firefox */
+        }
+
+        .main-content::-webkit-scrollbar { display: none; } /* Esconde barra no Chrome/Safari */
+
+        .header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 25px;
+            position: sticky; /* Mantém o título no topo */
+            top: 0;
+            background: var(--card-bg);
+            padding-bottom: 10px;
+            z-index: 10;
+        }
+
+        .header h2 { font-size: 14px; margin: 0; text-transform: uppercase; }
+
+        /* Botões Superiores */
+        .aim-targets {
+            display: flex;
+            gap: 8px;
+            margin-bottom: 20px;
+        }
+
+        .target-btn {
+            flex: 1;
+            background: #2a051b;
+            border: 1px solid rgba(255, 0, 122, 0.4);
+            color: white;
+            padding: 12px 5px;
+            border-radius: 8px;
+            font-size: 10px;
+            font-weight: 600;
+            cursor: pointer;
+        }
+
+        .target-btn.active {
+            background: var(--accent-pink);
+            box-shadow: var(--neon-glow);
+            border-color: white;
+        }
+
+        /* Cards de Função */
+        .option-card {
+            background: rgba(255, 255, 255, 0.05);
+            padding: 15px;
+            border-radius: 12px;
+            margin-bottom: 12px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            border: 1px solid rgba(255, 255, 255, 0.05);
+        }
+
+        .option-info h4 { margin: 0; font-size: 13px; }
+        .option-info p { margin: 0; font-size: 10px; color: var(--text-gray); }
+
+        /* Switch */
+        .switch {
+            position: relative;
+            display: inline-block;
+            width: 38px;
+            height: 20px;
+        }
+
+        .switch input { opacity: 0; width: 0; height: 0; }
+
+        .slider {
+            position: absolute;
+            cursor: pointer;
+            top: 0; left: 0; right: 0; bottom: 0;
+            background-color: #333;
+            transition: .4s;
+            border-radius: 20px;
+        }
+
+        .slider:before {
+            position: absolute;
+            content: "";
+            height: 14px; width: 14px;
+            left: 3px; bottom: 3px;
+            background-color: white;
+            transition: .4s;
+            border-radius: 50%;
+        }
+
+        input:checked + .slider { background-color: var(--accent-pink); box-shadow: 0 0 8px var(--accent-pink); }
+        input:checked + .slider:before { transform: translateX(18px); }
+
+        /* Botão Injetar Fixado no Fundo */
+        .inject-container {
+            margin-top: 20px;
+            padding-bottom: 10px;
+            text-align: center;
+        }
+
+        .btn-inject {
+            width: 100%;
+            padding: 15px;
+            background: rgba(255, 0, 122, 0.1);
+            border: 1px solid var(--accent-pink);
+            color: white;
+            border-radius: 12px;
+            font-weight: bold;
+            cursor: pointer;
+            text-transform: uppercase;
+        }
+
+        .status-text {
+            font-size: 11px;
+            margin-top: 10px;
+            color: var(--text-gray);
+            font-style: italic;
+        }
+
+    </style>
+</head>
+<body>
+
+    <div id="login-screen">
+        <div class="login-box">
+            <h2 style="color: var(--accent-pink); margin: 0;">SILVA</h2>
+            <input type="text" id="keyInput" placeholder="CHAVE DE ACESSO">
+            <button class="target-btn active" style="width: 100%; font-size: 13px;" onclick="checkLogin()">ENTRAR NO PAINEL</button>
+        </div>
+    </div>
+
+    <div id="panel" style="display: none;">
+        <div class="sidebar">
+            <div class="side-icon active" onclick="changeTab(this)">🎯</div>
+            <div class="side-icon" onclick="changeTab(this)">📂</div>
+            <div class="side-icon" onclick="changeTab(this)">🗑️</div>
+            <div class="side-icon" onclick="changeTab(this)">⚡</div>
+            <div class="side-icon" onclick="changeTab(this)">🛡️</div>
+        </div>
+
+        <div class="main-content">
+            <div class="header">
+                <h2>ANDROID AUXÍLIO</h2>
+                <span style="color: var(--accent-pink); font-weight: bold; cursor: pointer;">✕</span>
+            </div>
+
+            <div class="aim-targets">
+                <button class="target-btn" onclick="setTarget(this)">CABEÇA</button>
+                <button class="target-btn active" onclick="setTarget(this)">PESCOÇO</button>
+                <button class="target-btn" onclick="setTarget(this)">PEITO</button>
+            </div>
+
+            <div id="functions-list">
+                <div class="option-card">
+                    <div class="option-info"><h4>Controle de Mira</h4><p>Ajuste dinâmico</p></div>
+                    <label class="switch"><input type="checkbox" onchange="resetInject()"><span class="slider"></span></label>
+                </div>
+                <div class="option-card">
+                    <div class="option-info"><h4>Aimbot Legit</h4><p>Suavização</p></div>
+                    <label class="switch"><input type="checkbox" onchange="resetInject()"><span class="slider"></span></label>
+                </div>
+                <div class="option-card">
+                    <div class="option-info"><h4>Precisão Absoluta</h4><p>Foco 100%</p></div>
+                    <label class="switch"><input type="checkbox" onchange="resetInject()"><span class="slider"></span></label>
+                </div>
+                <div class="option-card">
+                    <div class="option-info"><h4>Reduzir Recoil</h4><p>Estabilização</p></div>
+                    <label class="switch"><input type="checkbox" onchange="resetInject()"><span class="slider"></span></label>
+                </div>
+                <div class="option-card">
+                    <div class="option-info"><h4>Otimizar FPS</h4><p>Mais fluidez</p></div>
+                    <label class="switch"><input type="checkbox" onchange="resetInject()"><span class="slider"></span></label>
+                </div>
+                <div class="option-card">
+                    <div class="option-info"><h4>Limpar Cache</h4><p>Remover lixo</p></div>
+                    <label class="switch"><input type="checkbox" onchange="resetInject()"><span class="slider"></span></label>
+                </div>
+            </div>
+
+            <div class="inject-container">
+                <button id="injectBtn" class="btn-inject" onclick="startInjection()">INJETAR NO FF</button>
+                <div id="statusLabel" class="status-text">Aguardando...</div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        const MINHA_KEY = "SILVA-ANDROIDVPK";
+
+        function checkLogin() {
+            const inputVal = document.getElementById('keyInput').value.trim();
+            if (inputVal === MINHA_KEY) {
+                document.getElementById('login-screen').style.display = 'none';
+                document.getElementById('panel').style.display = 'flex';
+            } else { alert("Key Incorreta!"); }
+        }
+
+        function changeTab(element) {
+            document.querySelectorAll('.side-icon').forEach(i => i.classList.remove('active'));
+            element.classList.add('active');
+            // Aqui você pode adicionar lógica para esconder/mostrar diferentes funções
+        }
+
+        function setTarget(btn) {
+            document.querySelectorAll('.target-btn').forEach(b => b.classList.remove('active'));
+            btn.classList.add('active');
+            resetInject();
+        }
+
+        function startInjection() {
+            const btn = document.getElementById('injectBtn');
+            const status = document.getElementById('statusLabel');
+            btn.disabled = true;
+            status.innerHTML = "Injetando código...";
+            status.style.color = "#ff007a";
+
+            setTimeout(() => {
+                status.innerHTML = "CÓDIGOS INJETADOS COM SUCESSO!";
+                status.style.color = "#00ff88";
+            }, 5000);
+        }
+
+        function resetInject() {
+            const btn = document.getElementById('injectBtn');
+            const status = document.getElementById('statusLabel');
+            btn.disabled = false;
+            status.innerHTML = "Configurações alteradas...";
+            status.style.color = "#b0b0b0";
+        }
+    </script>
+</body>
+</html>
